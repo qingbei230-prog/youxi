@@ -1,0 +1,565 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>拼音配对练习</title>
+    <style>
+        /* 全局变量和重置 */
+        :root {
+            --bg-color: #FFF9E6; /* 温馨舒适的暖黄色背景 */
+            --card-bg: #FFFFFF;
+            --primary: #FF8C42; /* 活泼的橙色 */
+            --primary-hover: #FF7043;
+            --secondary: #4ECDC4;
+            --text-main: #333333;
+            --text-muted: #888888;
+            --score-color: #E63946; /* 醒目的红色/橙色分数 */
+            --btn-bg: #F8F9FA;
+            --btn-border: #E9ECEF;
+            --success: #4CAF50;
+            --error: #F44336;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Poppins', 'Helvetica', 'Arial', sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 800px;
+            width: 100%;
+            background: var(--card-bg);
+            border-radius: 24px;
+            box-shadow: 0 12px 36px rgba(0,0,0,0.08);
+            padding: 30px;
+        }
+
+        /* 顶部区域 */
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+            padding-bottom: 15px;
+            border-bottom: 2px dashed #FFD07F;
+        }
+
+        .title {
+            font-family: 'Comic Sans MS', 'Poppins', sans-serif;
+            color: var(--primary);
+            font-size: 2rem;
+            text-shadow: 1px 1px 0px rgba(255,140,66,0.2);
+        }
+
+        .score-board {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .score-text {
+            font-size: 1.3rem;
+            font-weight: bold;
+            color: var(--score-color);
+            background: #FFE5E5;
+            padding: 5px 15px;
+            border-radius: 20px;
+        }
+
+        .reset-btn {
+            background-color: white;
+            color: var(--score-color);
+            border: 2px solid var(--score-color);
+            padding: 6px 16px;
+            border-radius: 20px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .reset-btn:hover {
+            background-color: var(--score-color);
+            color: white;
+        }
+
+        /* 声调区域 */
+        .tones-area {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+
+        .tone-btn {
+            background: var(--btn-bg);
+            border: 2px solid var(--btn-border);
+            border-radius: 12px;
+            padding: 10px 25px;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: var(--text-main);
+            transition: all 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            box-shadow: 0 4px 6px rgba(0,0,0,0.02);
+        }
+
+        .tone-btn:hover {
+            transform: translateY(-3px);
+            border-color: var(--primary);
+            background-color: #FFF5F0;
+        }
+
+        .tone-btn.selected {
+            background-color: var(--primary);
+            color: white;
+            border-color: var(--primary);
+            transform: scale(1.05);
+            box-shadow: 0 6px 15px rgba(255,140,66,0.3);
+        }
+
+        /* 主网格（声母和韵母） */
+        .main-grid {
+            display: flex;
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+
+        .panel {
+            flex: 1;
+            background: var(--bg-color);
+            padding: 20px;
+            border-radius: 20px;
+            border: 1px solid #FFE0A8;
+        }
+
+        .panel h3 {
+            text-align: center;
+            color: var(--primary-hover);
+            margin-bottom: 15px;
+            font-size: 1.2rem;
+        }
+
+        .btn-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(65px, 1fr));
+            gap: 12px;
+        }
+
+        .pinyin-btn {
+            font-family: inherit;
+            background-color: var(--card-bg);
+            border: 2px solid var(--btn-border);
+            color: var(--text-main);
+            font-size: 1.6rem;
+            padding: 12px 5px;
+            border-radius: 16px;
+            cursor: pointer;
+            transition: all 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            box-shadow: 0 3px 8px rgba(0,0,0,0.03);
+            text-align: center;
+        }
+
+        .pinyin-btn:hover {
+            border-color: var(--primary);
+            background-color: #FFF5F0;
+            transform: translateY(-3px);
+        }
+
+        .pinyin-btn.selected {
+            background-color: var(--primary);
+            color: white;
+            border-color: var(--primary);
+            transform: scale(1.08);
+            box-shadow: 0 6px 15px rgba(255,140,66,0.4);
+        }
+
+        /* 状态与结果区域 */
+        .status-panel {
+            display: flex;
+            justify-content: space-between;
+            background: #F8F9FA;
+            padding: 12px 20px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+            font-size: 1.1rem;
+            color: var(--text-muted);
+        }
+
+        #current-initial { color: var(--primary); font-weight: bold; }
+        
+        .result-box {
+            text-align: center;
+            padding: 30px;
+            background: white;
+            border: 2px dashed #FFD07F;
+            border-radius: 20px;
+            box-shadow: 0 10px 20px rgba(255,140,66,0.05);
+        }
+
+        .combination-log {
+            font-size: 1.2rem;
+            color: var(--text-muted);
+            min-height: 28px;
+            transition: color 0.3s;
+        }
+
+        .result-text {
+            font-size: 4rem;
+            color: var(--primary);
+            font-weight: bold;
+            margin: 15px 0;
+            letter-spacing: 2px;
+            min-height: 90px;
+            /* 保证在不同系统上手写ɑ和声调能够较好地渲染 */
+            font-family: 'Arial', sans-serif; 
+        }
+
+        .hint-text {
+            font-size: 1.2rem;
+            color: var(--success);
+            font-weight: bold;
+            min-height: 28px;
+        }
+
+        /* 动画类 */
+        .shake {
+            animation: shake 0.4s;
+            color: var(--error) !important;
+        }
+
+        @keyframes shake {
+            0% { transform: translateX(0); }
+            25% { transform: translateX(-6px); }
+            50% { transform: translateX(6px); }
+            75% { transform: translateX(-6px); }
+            100% { transform: translateX(0); }
+        }
+
+        /* 移动端适配 */
+        @media (max-width: 650px) {
+            .main-grid { flex-direction: column; }
+            .title { font-size: 1.5rem; }
+            .pinyin-btn { font-size: 1.4rem; padding: 10px 5px; }
+            .result-text { font-size: 3rem; }
+            .score-board { flex-direction: column; gap: 10px; align-items: flex-end; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="header">
+        <h1 class="title">拼音配对练习 🏥</h1>
+        <div class="score-board">
+            <div class="score-text">得分: <span id="score-display">0</span></div>
+            <button class="reset-btn" onclick="resetGame()">重置</button>
+        </div>
+    </div>
+
+    <div class="tones-area" id="tones-area">
+        <button class="tone-btn selected" onclick="selectTone(0, this)">¯<br><span style="font-size:0.5em;display:block;margin-top:2px;">一声</span></button>
+        <button class="tone-btn" onclick="selectTone(1, this)">´<br><span style="font-size:0.5em;display:block;margin-top:2px;">二声</span></button>
+        <button class="tone-btn" onclick="selectTone(2, this)">ˇ<br><span style="font-size:0.5em;display:block;margin-top:2px;">三声</span></button>
+        <button class="tone-btn" onclick="selectTone(3, this)">ˋ<br><span style="font-size:0.5em;display:block;margin-top:2px;">四声</span></button>
+    </div>
+
+    <div class="status-panel">
+        <div>当前声母：<span id="current-initial">无</span></div>
+        <div id="status-msg">请选择声母和韵母进行拼合</div>
+    </div>
+
+    <div class="main-grid">
+        <div class="panel">
+            <h3>声母 (Initials)</h3>
+            <div class="btn-grid" id="initials-grid">
+                </div>
+        </div>
+        <div class="panel">
+            <h3>韵母 (Finals)</h3>
+            <div class="btn-grid" id="finals-grid">
+                </div>
+        </div>
+    </div>
+
+    <div class="result-box">
+        <div class="combination-log" id="combination-log">等待拼合...</div>
+        <div class="result-text" id="result-text">拼音：-</div>
+        <div class="hint-text" id="hint-text">请选择拼音字母</div>
+    </div>
+</div>
+
+<script>
+    // --- 数据与拼合规则配置 ---
+    const initialsList = ['b', 'p', 'm', 'f', 'd', 't', 'n', 'l'];
+    const finalsList = ['a', 'o', 'e', 'i', 'u', 'ü', 'ai', 'ei', 'ao', 'ou'];
+    
+    // 合法拼合表
+    const validCombos = {
+        'b': ['a', 'o', 'i', 'u', 'ai', 'ei', 'ao'],
+        'p': ['a', 'o', 'i', 'u', 'ai', 'ei', 'ao', 'ou'],
+        'm': ['a', 'o', 'e', 'i', 'u', 'ai', 'ei', 'ao', 'ou'],
+        'f': ['a', 'o', 'u', 'ei', 'ou'],
+        'd': ['a', 'e', 'i', 'u', 'ai', 'ei', 'ao', 'ou'],
+        't': ['a', 'e', 'i', 'u', 'ai', 'ei', 'ao', 'ou'],
+        'n': ['a', 'e', 'i', 'u', 'ü', 'ai', 'ei', 'ao', 'ou'],
+        'l': ['a', 'e', 'i', 'u', 'ü', 'ai', 'ei', 'ao', 'ou']
+    };
+
+    // 声调映射表
+    // U+0251 为标准的手写体单层拉丁字母 'ɑ'
+    const toneMap = {
+        // 使用组合声调字符附加在ɑ后面，保证其维持手写体形式
+        'a': ['\u0251\u0304', '\u0251\u0301', '\u0251\u030C', '\u0251\u0300'], 
+        'o': ['ō', 'ó', 'ǒ', 'ò'],
+        'e': ['ē', 'é', 'ě', 'è'],
+        'i': ['ī', 'í', 'ǐ', 'ì'], // 自动去掉顶部的点
+        'u': ['ū', 'ú', 'ǔ', 'ù'],
+        'ü': ['ǖ', 'ǘ', 'ǚ', 'ǜ']
+    };
+
+    // --- 全局状态 ---
+    let score = 0;
+    let selectedInitial = null;
+    let activeInitialBtn = null;
+    let currentValidSyllable = null; // 存储拼合成功后的纯净音节，如 "ba"
+    let selectedToneIndex = 0; // 默认一声 (0)
+
+    // --- 初始化按钮 ---
+    function init() {
+        const initialsGrid = document.getElementById('initials-grid');
+        initialsList.forEach(initChar => {
+            const btn = document.createElement('button');
+            btn.className = 'pinyin-btn';
+            btn.textContent = initChar;
+            btn.onclick = () => handleInitialClick(initChar, btn);
+            initialsGrid.appendChild(btn);
+        });
+
+        const finalsGrid = document.getElementById('finals-grid');
+        finalsList.forEach(finalChar => {
+            const btn = document.createElement('button');
+            btn.className = 'pinyin-btn';
+            btn.textContent = finalChar;
+            btn.onclick = () => handleFinalClick(finalChar);
+            finalsGrid.appendChild(btn);
+        });
+    }
+
+    // --- 工具函数 ---
+    // 将普通字母 'a' 转换为手写体 'ɑ'
+    function convertToHandwrittenA(str) {
+        return str.replace(/a/g, '\u0251');
+    }
+
+    // 震动反馈 (支持的设备有效)
+    function triggerVibration(type) {
+        if (!navigator.vibrate) return;
+        if (type === 'click') navigator.vibrate(20);
+        else if (type === 'success') navigator.vibrate([50]);
+        else if (type === 'error') navigator.vibrate([50, 50, 50]);
+    }
+
+    // 更新分数
+    function updateScore(delta) {
+        score += delta;
+        document.getElementById('score-display').textContent = score;
+    }
+
+    // 页面提示信息控制
+    function showLogMsg(msg, isError) {
+        const logEl = document.getElementById('combination-log');
+        const statusEl = document.getElementById('status-msg');
+        logEl.textContent = msg;
+        statusEl.textContent = msg;
+        
+        if (isError) {
+            logEl.classList.add('shake');
+            setTimeout(() => logEl.classList.remove('shake'), 400);
+        } else {
+            logEl.classList.remove('shake');
+        }
+    }
+
+    // 清空声母选择状态
+    function clearInitialSelection() {
+        selectedInitial = null;
+        if (activeInitialBtn) {
+            activeInitialBtn.classList.remove('selected');
+            activeInitialBtn = null;
+        }
+        document.getElementById('current-initial').textContent = '无';
+    }
+
+    // --- 交互逻辑处理 ---
+
+    // 1. 点击声母
+    function handleInitialClick(initChar, btn) {
+        triggerVibration('click');
+        selectedInitial = initChar;
+        
+        // 更新UI
+        if (activeInitialBtn) activeInitialBtn.classList.remove('selected');
+        btn.classList.add('selected');
+        activeInitialBtn = btn;
+        
+        document.getElementById('current-initial').textContent = initChar;
+        document.getElementById('hint-text').textContent = "请选择韵母";
+    }
+
+    // 2. 点击韵母
+    function handleFinalClick(finalChar) {
+        triggerVibration('click');
+
+        // 情况 A：没有选中声母
+        if (!selectedInitial) {
+            // 特殊情况：i 和 u 可单独成音节
+            if (finalChar === 'i' || finalChar === 'u') {
+                handleSuccess(null, finalChar);
+            } else {
+                triggerVibration('error');
+                showLogMsg("请先选择声母", true);
+            }
+            return;
+        }
+
+        // 情况 B：已选中声母，判断是否合法
+        const validFinals = validCombos[selectedInitial];
+        if (validFinals && validFinals.includes(finalChar)) {
+            handleSuccess(selectedInitial, finalChar);
+        } else {
+            handleFailure();
+        }
+    }
+
+    // 处理合法拼合
+    function handleSuccess(initChar, finalChar) {
+        triggerVibration('success');
+        updateScore(1);
+
+        // 生成基础音节
+        let combined = "";
+        let logText = "";
+        
+        if (initChar) {
+            combined = initChar + finalChar;
+            logText = `${initChar}  ${finalChar} → ${convertToHandwrittenA(combined)}`;
+        } else {
+            combined = finalChar === 'i' ? 'yi' : 'wu';
+            logText = `${finalChar} 独立成音 → ${combined}`;
+        }
+
+        // 记录有效的无调音节，重置展示状态为无声调
+        currentValidSyllable = combined;
+        
+        showLogMsg(logText, false);
+        document.getElementById('result-text').textContent = `拼音：${convertToHandwrittenA(combined)}`;
+        document.getElementById('hint-text').textContent = "拼合成功！请点击上方声调按钮";
+        
+        clearInitialSelection();
+    }
+
+    // 处理非法拼合
+    function handleFailure() {
+        triggerVibration('error');
+        updateScore(-1);
+        
+        showLogMsg("不能拼合，扣1分", true);
+        document.getElementById('result-text').textContent = "拼音：-";
+        document.getElementById('hint-text').textContent = "请重新选择";
+        
+        currentValidSyllable = null;
+        clearInitialSelection();
+    }
+
+    // 3. 点击声调
+    window.selectTone = function(toneIndex, btn) {
+        triggerVibration('click');
+        selectedToneIndex = toneIndex;
+        
+        // 更新声调按钮UI
+        document.querySelectorAll('.tone-btn').forEach(b => b.classList.remove('selected'));
+        btn.classList.add('selected');
+
+        // 如果当前有合法音节，为其加上声调
+        if (currentValidSyllable) {
+            applyToneToDisplay();
+        } else {
+            showLogMsg("请先组合出有效的声母韵母", true);
+        }
+    }
+
+    // 声调标定核心规则
+    function applyToneToDisplay() {
+        let syllable = currentValidSyllable;
+        let targetVowel = '';
+        
+        // 查找标调目标元音，优先级：a, o, e, i, u, ü
+        if (syllable.includes('a')) targetVowel = 'a';
+        else if (syllable.includes('o')) targetVowel = 'o';
+        else if (syllable.includes('e')) targetVowel = 'e';
+        else if (syllable.includes('iu')) targetVowel = 'u'; // iu 标在 u 上
+        else if (syllable.includes('ui')) targetVowel = 'i'; // ui 标在 i 上
+        else {
+            // 在只有 i, u, ü 时，标在靠后的元音上
+            const vowels = ['i', 'u', 'ü'];
+            for (let i = syllable.length - 1; i >= 0; i--) {
+                if (vowels.includes(syllable[i])) {
+                    targetVowel = syllable[i];
+                    break;
+                }
+            }
+        }
+
+        let resultStr = syllable;
+        if (targetVowel) {
+            let tonedChar = toneMap[targetVowel][selectedToneIndex];
+            resultStr = syllable.replace(targetVowel, tonedChar);
+        }
+
+        // 无论如何，最后需把剩下的标准 'a' 替换为手写体 'ɑ'
+        resultStr = convertToHandwrittenA(resultStr);
+
+        document.getElementById('result-text').textContent = `拼音：${resultStr}`;
+        document.getElementById('hint-text').textContent = "请读出这个音";
+    }
+
+    // 4. 重置游戏
+    window.resetGame = function() {
+        triggerVibration('click');
+        score = 0;
+        document.getElementById('score-display').textContent = score;
+        
+        currentValidSyllable = null;
+        clearInitialSelection();
+        
+        document.getElementById('combination-log').textContent = "等待拼合...";
+        document.getElementById('status-msg').textContent = "请选择声母和韵母进行拼合";
+        document.getElementById('result-text').textContent = "拼音：-";
+        document.getElementById('hint-text').textContent = "请选择拼音字母";
+        
+        // 恢复默认声调（一声）高亮
+        document.querySelectorAll('.tone-btn').forEach((b, idx) => {
+            if(idx === 0) b.classList.add('selected');
+            else b.classList.remove('selected');
+        });
+        selectedToneIndex = 0;
+    }
+
+    // 启动生成
+    init();
+
+</script>
+</body>
+</html>
